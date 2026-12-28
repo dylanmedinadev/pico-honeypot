@@ -1,9 +1,13 @@
 import network, socket
-from time import sleep
+from time import sleep, localtime
+from machine import Pin
+
+led = Pin("LED", Pin.OUT)
+led.off()
 
 wlan = network.WLAN(network.STA_IF)
 wlan.active(True)
-wlan.connect("YOUR_WIFI_NAME", "YOUR_PASSWORD")
+wlan.connect("YOUR_WIFI_NAME", "YOU_PASSWORD")
 while not wlan.isconnected():
     sleep(1)
 
@@ -23,6 +27,11 @@ Content-Type: text/html\r
 <button>Log in</button>
 </form>"""
 
+def flash():
+    for i in range(6):
+        led.toggle()
+        sleep(0.1)
+
 while True:
     client, addr = server.accept()
     try:
@@ -37,10 +46,13 @@ while True:
                 length = int(line.split(b":")[1])
         if request.startswith(b"POST"):
             data = client.read(min(length, 200))
-            entry = "{} tried: {}".format(addr[0], data.decode())
+            t = localtime()
+            entry = "{}-{:02d}-{:02d} {:02d}:{:02d} {} tried: {}".format(
+                t[0], t[1], t[2], t[3], t[4], addr[0], data.decode())
             print(entry)
             with open("log.txt", "a") as f:
                 f.write(entry + "\n")
+            flash()
         client.write(PAGE)
     except OSError as e:
         print("Error:", e)
