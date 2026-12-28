@@ -13,6 +13,7 @@ A fake admin login page running on a Raspberry Pi Pico 2 W with MicroPython. It 
 - Captured POST requests from a fake login form, logging source IP and submitted data
 - Verified the honeypot and reviewed its saved log
 - Removed Wi-Fi credentials before publishing the code
+- Added timestamped logging and an LED alert for each login attempt
 
 ## Safety
 Tested only on my own home network with made-up logins. Not exposed to the internet.
