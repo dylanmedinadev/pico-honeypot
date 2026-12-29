@@ -4,7 +4,7 @@ A fake admin login page running on a Raspberry Pi Pico 2 W with MicroPython. It 
 
 ## How to run
 1. Install the Pico 2 W MicroPython firmware.
-2. Open honeypot.py in Thonny and add your Wi-Fi details.
+2. Save a secrets.py file on the Pico containing WIFI_NAME and WIFI_PASSWORD.
 3. Click Run and visit the address it prints.
 
 ## Skills demonstrated
