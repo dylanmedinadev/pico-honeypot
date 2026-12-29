@@ -1,4 +1,5 @@
 import network, socket
+import secrets
 from time import sleep, localtime
 from machine import Pin
 
@@ -7,7 +8,7 @@ led.off()
 
 wlan = network.WLAN(network.STA_IF)
 wlan.active(True)
-wlan.connect("YOUR_WIFI_NAME", "YOU_PASSWORD")
+wlan.connect(secrets.WIFI_NAME, secrets.WIFI_PASSWORD)
 while not wlan.isconnected():
     sleep(1)
 
