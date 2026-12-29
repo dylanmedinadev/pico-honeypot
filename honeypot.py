@@ -33,11 +33,22 @@ def flash():
         led.toggle()
         sleep(0.1)
 
+def log(ip, message):
+    t = localtime()
+    entry = "{}-{:02d}-{:02d} {:02d}:{:02d} {} {}".format(
+        t[0], t[1], t[2], t[3], t[4], ip, message)
+    print(entry)
+    with open("log.txt", "a") as f:
+        f.write(entry + "\n")
+
 while True:
     client, addr = server.accept()
+    log(addr[0], "connected")
     try:
         client.settimeout(5)
         request = client.readline()
+        if request:
+            log(addr[0], "asked: " + repr(request[:80]))
         length = 0
         while True:
             line = client.readline()
@@ -47,15 +58,13 @@ while True:
                 length = int(line.split(b":")[1])
         if request.startswith(b"POST"):
             data = client.read(min(length, 200))
-            t = localtime()
-            entry = "{}-{:02d}-{:02d} {:02d}:{:02d} {} tried: {}".format(
-                t[0], t[1], t[2], t[3], t[4], addr[0], data.decode())
-            print(entry)
-            with open("log.txt", "a") as f:
-                f.write(entry + "\n")
-            flash()
+            if data.startswith(b"user="):
+                log(addr[0], "tried: " + repr(data))
+                flash()
+            else:
+                log(addr[0], "probe: " + repr(data[:80]))
         client.write(PAGE)
-    except OSError as e:
-        print("Error:", e)
+    except (OSError, ValueError) as e:
+        log(addr[0], "error: " + str(e))
     finally:
         client.close()
